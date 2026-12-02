@@ -179,3 +179,30 @@ test('all characters and care states render in every device and layout without c
     }
   }
 });
+
+test('displayed age stops at death and resets at rebirth', () => {
+  const saved = fixture('mametchi');
+  saved.cursor += 59;
+  context.die(saved, 'Reached the end of this life');
+  const read = minute => context.run({ trmnl: { state: saved, system: { timestamp_utc: minute * 60 } } });
+  assert.equal(read(saved.cursor).pet.age, '7d 0h');
+  assert.equal(read(saved.cursor + 59).pet.age, '7d 0h');
+  assert.equal(read(saved.cursor + 60).pet.age, '0m');
+});
+
+test('an invalid saved time zone recovers without discarding the pet', () => {
+  const saved = fixture('mametchi');
+  saved.timezone = 'Not/AZone';
+  const read = zone => context.run({ trmnl: { state: saved,
+    system: { timestamp_utc: (saved.cursor + 15) * 60 }, user: { time_zone_iana: zone } } });
+  for (const [zone, expected] of [['Europe/Madrid', 'Europe/Madrid'], [undefined, 'UTC']]) {
+    const { pet, trmnl_state: state } = read(zone);
+    assert.equal(state.timezone, expected);
+    assert.equal(state.born, saved.born);
+    assert.equal(state.generation, saved.generation);
+    assert.equal(state.cursor, saved.cursor + 15);
+    assert.equal(state.timezone_fallback, !zone);
+    assert.equal(pet.warning.includes('sleep uses UTC'), !zone);
+  }
+  assert.equal(saved.timezone, 'Not/AZone');
+});

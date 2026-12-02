@@ -754,10 +754,17 @@ function localClock(timezone) {
     return ((minute + currentOffset) % 1440 + 1440) % 1440;
   };
 }
-function advance(previous, now, maxTicks = MAX_TICKS) {
+function advance(previous, now, maxTicks = MAX_TICKS, accountTimezone) {
   validateState(previous);
   const s = JSON.parse(JSON.stringify(previous));
-  const clock = localClock(s.timezone);
+  let clock;
+  try { clock = localClock(s.timezone); }
+  catch (error) {
+    if (error.name !== 'RangeError') throw error;
+    s.timezone = accountTimezone || 'UTC';
+    s.timezone_fallback = !accountTimezone;
+    clock = localClock(s.timezone);
+  }
   const stop = Math.min(now, s.cursor + maxTicks);
   while (s.cursor < stop) {
     s.cursor++;
@@ -843,7 +850,7 @@ function displayPet(s, now, warning = s.timezone_fallback ? 'Time zone unavailab
   }
   const offset = s.sleeping || dead || !s.character ? 0 : ((slot + s.seed % 7) % 7) - 3;
   const hearts = value => Array.from({length: 4}, (_, i) => i < Math.ceil(value / 4) ? '♥' : '♡').join('');
-  const age = Math.max(0, s.cursor - s.born);
+  const age = Math.max(0, (s.dead_at ?? s.cursor) - s.born);
   const catchup = s.cursor < now;
   const activity = dead ? 'Resting among the stars' : !s.character ? 'A little life is on its way' :
     s.sleeping ? 'Sound asleep' : s.sick ? 'Under the weather' :
@@ -895,18 +902,17 @@ function run(input = {}) {
     try { localClock(metadata.trim()); accountTimezone = metadata.trim(); }
     catch { /* Missing or unusable metadata must not discard a saved timezone. */ }
   }
-  const timezone = accountTimezone || previous?.timezone || 'UTC';
   let s;
   if (previous === undefined || (previous && typeof previous === 'object' && !Array.isArray(previous) && Object.keys(previous).length === 0)) {
     const install = input?.trmnl?.plugin_settings?.id ?? input?.trmnl?.user?.plugin_setting_id;
     const seed = install === undefined ? Math.floor(Math.random() * 4294967296) : hashSeed(`${install}:${now}`);
-    s = newLife(seed, now, timezone);
-  } else s = advance(previous, now);
+    s = newLife(seed, now, accountTimezone || 'UTC');
+  } else s = advance(previous, now, MAX_TICKS, accountTimezone);
   // Catch up in the saved timezone before adopting account time for future minutes.
   // Older UTC states have no provenance; warn until account metadata confirms the zone.
   if (s.cursor === now) {
-    s.timezone = timezone;
-    s.timezone_fallback = !accountTimezone && (previous?.timezone_fallback ?? timezone === 'UTC');
+    s.timezone = accountTimezone || s.timezone;
+    s.timezone_fallback = !accountTimezone && (s.timezone_fallback ?? s.timezone === 'UTC');
   } else if (s.timezone_fallback === undefined) s.timezone_fallback = s.timezone === 'UTC';
   const result = { pet: displayPet(s, now), trmnl_state: s };
   // State is ASCII, so JSON length also equals its UTF-8 byte count.
