@@ -1,4 +1,5 @@
 const { test } = require('node:test');
+const { createHash } = require('node:crypto');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -16,18 +17,21 @@ test('serverless source stays below the 100 KB upload limit', () => {
 });
 
 test('pixel runs reconstruct SVG exactly and every pose fits its native tile', () => {
-  assert.equal(context.spritePath([]), '');
-  assert.equal(context.spritePath([6, 2, 4, 5, 3, 1]), 'M6 2h4v1h-4zM5 3h1v1h-1z');
+  assert.equal(context.spritePath(''), '');
+  assert.equal(context.spritePath('624531'), 'M6 2h4v1h-4zM5 3h1v1h-1z');
   const poses = Object.values(art).flatMap(family => family.characters.flatMap(character => character.poses.map(runs => [runs, 16])));
   poses.push(...vm.runInContext('TRMY_SPRITES', context).map(runs => [runs, 32]));
   for (const [runs, size] of poses) {
-    assert.equal(runs.length % 3, 0);
+    assert.match(runs, /^(?:[0-9a-z]{3})+$/);
     for (let i = 0; i < runs.length; i += 3) {
-      const [x, y, width] = runs.slice(i, i + 3);
+      const [x, y, width] = [...runs.slice(i, i + 3)].map(digit => parseInt(digit, 36));
       assert.ok([x, y, width].every(Number.isInteger));
       assert.ok(x >= 0 && y >= 0 && width > 0 && x + width <= size && y < size);
     }
   }
+  // Digest of all 284 ROM and 8 TRMY SVG paths before packing.
+  const hash = createHash('sha256').update(JSON.stringify(poses.map(([runs]) => context.spritePath(runs)))).digest('hex');
+  assert.equal(hash, 'cde4309f3a1ff9d0663b1014a067ef7f9739ecb3cff51e18159b284090c50239');
 });
 
 test('every ROM sequence preserves its prefix, holds and loop across repeated cycles', () => {
@@ -39,7 +43,7 @@ test('every ROM sequence preserves its prefix, holds and loop across repeated cy
         const sequence = animations[id];
         const [prefix, loop] = sequence.map(runs => runs.flatMap(([pose, hold]) => {
           assert.ok(Number.isInteger(hold) && hold > 0);
-          assert.ok(Array.isArray(data.poses[pose]));
+          assert.equal(typeof data.poses[pose], 'string');
           return Array(hold).fill(pose);
         }));
         assert.ok(loop.length);
