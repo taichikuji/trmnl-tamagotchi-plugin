@@ -13,7 +13,7 @@ Your nostalgic friend on TRMNL. A P1/P2 virtual pet that hatches, eats, plays, s
 ## Settings
 
 - No custom inputs or external account needed. Sleep follows your TRMNL account time zone.
-- Use Static data `{}`, Framework 3.4.3, Node Serverless and a 15-minute refresh interval.
+- Use Static data `{}`, Framework 3.4.7, Node Serverless and a 15-minute refresh interval.
 
 Full, half horizontal, half vertical and quadrant layouts show food, joy, age and generation on TRMNL OG and TRMNL X, including portrait. Force Refresh preserves the pet; Clear Saved State starts a new life.
 

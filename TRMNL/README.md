@@ -33,7 +33,7 @@ Previews show TRMY in different care states, rendered with Framework 3.4.3.
 - **half_vertical.liquid**: Pet and needs with the character name and generation in the title bar.
 - **quadrant.liquid**: Compact pet and needs for the smallest slot.
 
-All four layouts use native Framework 3.4.3 utilities and crisp SVG artwork. Serverless and Saved State keep the simulation inside TRMNL; no external service or runtime dependencies are required.
+All four layouts use native Framework 3.4.7 utilities and crisp SVG artwork. Serverless and Saved State keep the simulation inside TRMNL; no external service or runtime dependencies are required.
 
 ## Setup
 
@@ -41,7 +41,7 @@ Install the [published recipe](https://trmnl.com/recipes/510825) and add it to y
 
 ### Private import or manual setup
 
-Create a Private Plugin with **Static** data `{}`, Framework **3.4.3**, **Node** Serverless and a **15-minute** refresh interval. Private plugins require Developer or BYOD access.
+Create a Private Plugin with **Static** data `{}`, Framework **3.4.7**, **Node** Serverless and a **15-minute** refresh interval. Private plugins require Developer or BYOD access.
 
 Generate the import package from the repository root:
 

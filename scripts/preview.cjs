@@ -11,7 +11,7 @@ vm.runInContext(fs.readFileSync(path.join(src, 'transform.js'), 'utf8'), context
 const names = vm.runInContext('NAMES', context);
 const characters = [...names.p1, ...names.p2.slice(1, -1), 'p2-egg', 'p2-trmy', 'dead', 'p2-dead'];
 const devices = { og: [800,480], x: [1872,1404], portrait: [1404,1872] };
-const frameworkVersion = '3.4.3';
+const frameworkVersion = '3.4.7';
 const assetRoot = path.join(root, '.cache/framework', frameworkVersion);
 const layouts = ['full','half_horizontal','half_vertical','quadrant'];
 const moods = {
