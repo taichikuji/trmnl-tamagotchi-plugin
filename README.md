@@ -1,5 +1,7 @@
 # TRMNLGotchi
 
+[![TRMNL installs](https://badges.trmnl.us/badge/installs?recipe=510825)](https://trmnl.com/recipes/510825)
+
 Your nostalgic friend on TRMNL. A P1/P2 virtual pet that hatches, eats, plays, sleeps and evolves with an automatic caretaker. Care history shapes each generation; TRMY can appear as an alternative perfect-care adult.
 
 <a href="https://trmnl.com/recipes/510825"><img width="150" alt="Works with TRMNL" src="https://trmnl.com/images/brand/badges/light/works-with-trmnl/trmnl-badge-works-with-light.svg" /></a>
